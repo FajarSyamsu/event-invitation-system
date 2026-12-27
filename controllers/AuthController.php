@@ -13,18 +13,28 @@ class AuthController
         $this->user = new User();
     }
 
+    private function getPostString(string $key): ?string
+    {
+        if (!isset($_POST[$key]) || !is_string($_POST[$key])) {
+            return null;
+        }
+
+        return $_POST[$key];
+    }
+
     public function register(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            return;
+            http_response_code(405);
+            exit('Method tidak diizinkan.');
         }
 
         verifyCsrfToken();
 
-        $name = trim($_POST['name'] ?? '');
-        $email = strtolower(trim($_POST['email'] ?? ''));
-        $password = $_POST['password'] ?? '';
-        $confirmPassword = $_POST['confirm_password'] ?? '';
+        $name = trim($this->getPostString('name') ?? '');
+        $email = strtolower(trim($this->getPostString('email') ?? ''));
+        $password = $this->getPostString('password') ?? '';
+        $confirmPassword = $this->getPostString('confirm_password') ?? '';
 
         if (
             $name === '' ||
@@ -35,7 +45,10 @@ class AuthController
             redirect('index.php?page=register');
         }
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (
+            !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+            strlen($email) > 150
+        ) {
             setFlash('danger', 'Format email tidak valid.');
             redirect('index.php?page=register');
         }
@@ -58,11 +71,7 @@ class AuthController
         try {
             $this->user->create($name, $email, $password);
 
-            setFlash(
-                'success',
-                'Pendaftaran berhasil. Silakan login.'
-            );
-
+            setFlash('success', 'Pendaftaran berhasil. Silakan login.');
             redirect('index.php?page=login');
 
         } catch (PDOException $error) {
@@ -80,17 +89,18 @@ class AuthController
     public function login(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            return;
+            http_response_code(405);
+            exit('Method tidak diizinkan.');
         }
 
         verifyCsrfToken();
 
-        $email = strtolower(trim($_POST['email'] ?? ''));
-        $password = $_POST['password'] ?? '';
+        $email = strtolower(trim($this->getPostString('email') ?? ''));
+        $password = $this->getPostString('password') ?? '';
 
         if (
             !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-            !is_string($password) ||
+            strlen($email) > 150 ||
             $password === ''
         ) {
             setFlash('danger', 'Email atau password tidak valid.');
@@ -124,10 +134,6 @@ class AuthController
         verifyCsrfToken();
 
         logoutUser();
-
-        session_start();
-
-        setFlash('success', 'Kamu berhasil logout.');
 
         redirect('index.php?page=login');
     }

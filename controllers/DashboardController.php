@@ -14,6 +14,7 @@ class DashboardController
     public function index(): array
     {
         $user = currentUser();
+        $role = $user['role'];
 
         $sql = "
             SELECT
@@ -29,18 +30,18 @@ class DashboardController
             FROM undangan
         ";
 
-        if ($user['role'] !== 'admin') {
-            $sql = str_replace(
-                'FROM undangan',
-                'FROM undangan WHERE user_id = :user_id',
-                $sql
-            );
+        // Pengundang hanya menghitung undangan miliknya.
+        // Admin dan Member menghitung seluruh undangan.
+        if ($role === 'pengundang') {
+            $sql .= " WHERE user_id = :user_id";
         }
 
         $query = $this->db->prepare($sql);
 
-        if ($user['role'] !== 'admin') {
-            $query->execute(['user_id' => $user['id']]);
+        if ($role === 'pengundang') {
+            $query->execute([
+                'user_id' => $user['id']
+            ]);
         } else {
             $query->execute();
         }
@@ -49,7 +50,7 @@ class DashboardController
 
         $totalUsers = 0;
 
-        if ($user['role'] === 'admin') {
+        if ($role === 'admin') {
             $totalUsers = (int) $this->db
                 ->query("SELECT COUNT(*) FROM users")
                 ->fetchColumn();

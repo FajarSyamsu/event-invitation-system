@@ -48,3 +48,73 @@ footer {
         padding-top: 12px;
     }
 }
+
+/* Dashboard */
+.dashboard-heading {
+    padding: 12px 0;
+}
+
+.stat-card {
+    border: 1px solid #e9ecef;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+}
+
+.stat-card h2 {
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+/* Tabel */
+.table {
+    white-space: nowrap;
+}
+
+.table th {
+    color: #555;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* Form */
+.form-label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+textarea.form-control {
+    resize: vertical;
+}
+
+/* Loading */
+.page-loading {
+    cursor: progress;
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+/* Tampilan HP */
+@media (max-width: 768px) {
+    .dashboard-heading h3 {
+        font-size: 22px;
+    }
+
+    .stat-card h2 {
+        font-size: 26px;
+    }
+
+    .card-body {
+        padding: 18px !important;
+    }
+
+    .table {
+        font-size: 13px;
+    }
+}

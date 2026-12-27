@@ -22,6 +22,18 @@ function getDatabaseConnection(): PDO
     $user = app_env('DB_USER');
     $password = app_env('DB_PASSWORD', '');
 
+    // Memastikan konfigurasi utama tidak kosong.
+    if (
+        !is_string($host) || $host === '' ||
+        !is_string($port) || $port === '' ||
+        !is_string($name) || $name === '' ||
+        !is_string($user) || $user === ''
+    ) {
+        throw new RuntimeException(
+            'Konfigurasi database belum lengkap.'
+        );
+    }
+
     $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
 
     try {
@@ -29,12 +41,10 @@ function getDatabaseConnection(): PDO
         $pdo = new PDO(
             $dsn,
             $user,
-            $password,
+            (string) $password,
             [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]
         );
