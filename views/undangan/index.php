@@ -116,7 +116,14 @@ $canManage = in_array($role, ['admin', 'pengundang'], true);
                                     </td>
                                 <?php endif; ?>
 
-                                <td>
+                                <td class="text-nowrap">
+
+                                    <a
+                                        href="index.php?page=undangan-detail&id=<?= (int) $item['id'] ?>"
+                                        class="btn btn-sm btn-outline-info"
+                                    >
+                                        Detail
+                                    </a>
 
                                     <?php if ($canManage): ?>
 

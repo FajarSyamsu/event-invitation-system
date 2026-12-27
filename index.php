@@ -61,6 +61,7 @@ $routes = [
     'dashboard' => ['GET'],
 
     'undangan' => ['GET'],
+    'undangan-detail' => ['GET'],
     'undangan-create' => ['GET', 'POST'],
     'undangan-edit' => ['GET', 'POST'],
     'undangan-delete' => ['POST'],
@@ -172,6 +173,13 @@ switch ($page) {
     case 'undangan':
 
         $invitation->index();
+
+        break;
+
+
+    case 'undangan-detail':
+
+        $invitation->show();
 
         break;
 

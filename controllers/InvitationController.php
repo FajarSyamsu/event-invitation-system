@@ -90,6 +90,7 @@ class InvitationController
         ];
     }
 
+    // Menampilkan daftar undangan.
     public function index(): void
     {
         requireLogin();
@@ -112,6 +113,46 @@ class InvitationController
         require __DIR__ . '/../views/undangan/index.php';
     }
 
+    // Menampilkan detail undangan.
+    public function show(): void
+    {
+        requireLogin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            http_response_code(405);
+            exit('Metode tidak diizinkan.');
+        }
+
+        $id = (int) ($_GET['id'] ?? 0);
+
+        if ($id <= 0) {
+            http_response_code(404);
+            exit('Undangan tidak ditemukan.');
+        }
+
+        $invitation = $this->invitation->findById($id);
+
+        if (!$invitation || $invitation['deleted_at'] !== null) {
+            http_response_code(404);
+            exit('Undangan tidak ditemukan.');
+        }
+
+        $user = currentUser();
+
+        // Member dan Admin boleh melihat semua undangan.
+        // Pengundang hanya boleh melihat undangannya sendiri.
+        if (
+            $user['role'] === 'pengundang'
+            && (int) $invitation['user_id'] !== (int) $user['id']
+        ) {
+            http_response_code(403);
+            exit('Kamu tidak memiliki akses.');
+        }
+
+        require __DIR__ . '/../views/undangan/detail.php';
+    }
+
+    // Membuat undangan baru.
     public function create(): void
     {
         $this->requireManager();
@@ -157,6 +198,7 @@ class InvitationController
         require __DIR__ . '/../views/undangan/create.php';
     }
 
+    // Mengedit undangan.
     public function edit(): void
     {
         $this->requireManager();
@@ -216,6 +258,7 @@ class InvitationController
         require __DIR__ . '/../views/undangan/edit.php';
     }
 
+    // Menghapus undangan secara soft delete.
     public function delete(): void
     {
         $this->requireManager();
@@ -252,6 +295,7 @@ class InvitationController
         redirect('index.php?page=undangan');
     }
 
+    // Menampilkan daftar undangan yang dihapus.
     public function trash(): void
     {
         $this->requireManager();
@@ -267,6 +311,7 @@ class InvitationController
         require __DIR__ . '/../views/undangan/trash.php';
     }
 
+    // Memulihkan undangan dari sampah.
     public function restore(): void
     {
         $this->requireManager();

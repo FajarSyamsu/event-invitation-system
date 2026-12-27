@@ -47,10 +47,18 @@ class Invitation
         return $query->fetchAll();
     }
 
+    // Mengambil detail undangan berdasarkan ID.
+    // Sekaligus mengambil nama pengundang dari tabel users.
     public function findById(int $id): array|false
     {
         $query = $this->db->prepare(
-            "SELECT * FROM undangan WHERE id = :id LIMIT 1"
+            "SELECT
+                undangan.*,
+                users.name AS nama_pengundang
+            FROM undangan
+            JOIN users ON users.id = undangan.user_id
+            WHERE undangan.id = :id
+            LIMIT 1"
         );
 
         $query->execute([
@@ -60,13 +68,30 @@ class Invitation
         return $query->fetch();
     }
 
+    // Membuat undangan baru.
     public function create(array $data): bool
     {
         $query = $this->db->prepare(
             "INSERT INTO undangan
-            (user_id, judul, nama_acara, tanggal, waktu, lokasi, deskripsi)
+            (
+                user_id,
+                judul,
+                nama_acara,
+                tanggal,
+                waktu,
+                lokasi,
+                deskripsi
+            )
             VALUES
-            (:user_id, :judul, :nama_acara, :tanggal, :waktu, :lokasi, :deskripsi)"
+            (
+                :user_id,
+                :judul,
+                :nama_acara,
+                :tanggal,
+                :waktu,
+                :lokasi,
+                :deskripsi
+            )"
         );
 
         return $query->execute([
@@ -80,6 +105,9 @@ class Invitation
         ]);
     }
 
+    // Memperbarui undangan.
+    // Admin dapat mengubah semua undangan.
+    // Pengundang hanya dapat mengubah undangannya sendiri.
     public function update(
         int $id,
         array $data,
@@ -119,6 +147,7 @@ class Invitation
         return $query->execute($params);
     }
 
+    // Menghapus undangan secara soft delete.
     public function delete(
         int $id,
         int $userId,
@@ -146,6 +175,7 @@ class Invitation
         return $query->execute($params);
     }
 
+    // Memulihkan undangan dari sampah.
     public function restore(
         int $id,
         int $userId,
