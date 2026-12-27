@@ -1,51 +1,83 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<?php
 
-    <title>Event Invitation System</title>
+declare(strict_types=1);
 
-    <!-- Bootstrap CSS -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-</head>
+require_once __DIR__ . '/helpers/env.php';
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/helpers/auth.php';
+require_once __DIR__ . '/helpers/response.php';
 
-<body class="bg-light">
+require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/DashboardController.php';
 
-    <div class="container py-5">
+$auth = new AuthController();
+$dashboard = new DashboardController();
 
-        <div class="card shadow-sm border-0">
-            <div class="card-body text-center p-5">
+$page = $_GET['page'] ?? 'home';
 
-                <h1 class="fw-bold">
-                    Event Invitation System
-                </h1>
+$publicPages = ['home', 'login', 'register'];
 
-                <p class="text-secondary mt-3">
-                    Sistem Undangan Berbasis Web
-                </p>
+if (!isLoggedIn() && !in_array($page, $publicPages, true)) {
+    redirect('index.php?page=login');
+}
 
-                <div class="alert alert-success mt-4">
-                    PHP berhasil dijalankan!
-                </div>
+if (isLoggedIn() && in_array($page, ['login', 'register'], true)) {
+    redirect('index.php?page=dashboard');
+}
 
-                <p class="mb-0">
-                    Selamat datang di proyek
-                    Event Invitation System.
-                </p>
+switch ($page) {
 
-            </div>
-        </div>
+    case 'home':
 
-    </div>
+        if (isLoggedIn()) {
+            redirect('index.php?page=dashboard');
+        }
 
-    <!-- Bootstrap JavaScript -->
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
-    </script>
+        redirect('index.php?page=login');
 
-</body>
-</html>
+        break;
+
+    case 'login':
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $auth->login();
+        }
+
+        require __DIR__ . '/views/auth/login.php';
+
+        break;
+
+    case 'register':
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $auth->register();
+        }
+
+        require __DIR__ . '/views/auth/register.php';
+
+        break;
+
+    case 'logout':
+
+        $auth->logout();
+
+        break;
+
+    case 'dashboard':
+
+        requireLogin();
+
+        $data = $dashboard->index();
+
+        require __DIR__ . '/views/dashboard.php';
+
+        break;
+
+    default:
+
+        http_response_code(404);
+
+        echo 'Halaman tidak ditemukan.';
+
+        break;
+}
