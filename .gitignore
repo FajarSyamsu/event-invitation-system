@@ -1,0 +1,25 @@
+# Environment dan kredensial
+.env
+.env.*
+!.env.example
+
+# Dependency
+node_modules/
+vendor/
+
+# Log
+*.log
+logs/
+
+# Sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+
+# File sementara
+*.tmp
+*.bak
