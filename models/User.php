@@ -59,4 +59,35 @@ class User
             ->query("SELECT COUNT(*) FROM users")
             ->fetchColumn();
     }
+
+    // Mengambil seluruh pengguna untuk halaman Admin.
+    public function getAll(): array
+    {
+        $query = $this->db->query(
+            "SELECT id, name, email, role, created_at
+             FROM users
+             ORDER BY created_at DESC"
+        );
+
+        return $query->fetchAll();
+    }
+
+    // Mengubah role pengguna.
+    public function updateRole(int $id, string $role): bool
+    {
+        $query = $this->db->prepare(
+            "UPDATE users
+             SET role = :role,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id
+             AND role IN ('pengundang', 'member')"
+        );
+
+        $query->execute([
+            'role' => $role,
+            'id' => $id
+        ]);
+
+        return $query->rowCount() > 0;
+    }
 }

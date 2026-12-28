@@ -154,6 +154,31 @@ $canManage = in_array($role, ['admin', 'pengundang'], true);
 
 <?php endif; ?>
 
+<?php if ($role === 'admin'): ?>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="mb-2">
+                Manajemen Pengguna
+            </h5>
+
+            <p class="text-muted">
+                Lihat pengguna terdaftar dan atur role akun.
+            </p>
+
+            <a
+                href="index.php?page=users"
+                class="btn btn-dark"
+            >
+                Kelola Pengguna
+            </a>
+
+        </div>
+    </div>
+
+<?php endif; ?>
+
 <!-- Menu Kelola Undangan -->
 <div class="card shadow-sm">
 

@@ -21,6 +21,7 @@ require_once __DIR__ . '/controllers/InvitationController.php';
 require_once __DIR__ . '/services/WeatherService.php';
 require_once __DIR__ . '/controllers/WeatherController.php';
 
+require_once __DIR__ . '/controllers/UserController.php';
 
 // ==========================================
 // 2. MEMBUAT OBJECT CONTROLLER
@@ -30,7 +31,7 @@ $auth = new AuthController();
 $dashboard = new DashboardController();
 $invitation = new InvitationController();
 $weatherController = new WeatherController();
-
+$userController = new UserController();
 
 // ==========================================
 // 3. MENENTUKAN HALAMAN DAN HTTP METHOD
@@ -70,6 +71,8 @@ $routes = [
 
     'undangan-weather' => ['GET'],
 
+    'users' => ['GET'],
+    'users-role' => ['POST'],
 ];
 
 
@@ -223,6 +226,18 @@ switch ($page) {
 
         $weatherController->show();
 
+        break;
+
+    case 'users':
+    
+        $userController->index();
+    
+        break;
+
+    case 'users-role':
+   
+        $userController->updateRole();
+   
         break;
 
 
