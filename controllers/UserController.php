@@ -87,4 +87,77 @@ class UserController
         );
         exit;
     }
+
+    // FITUR BARU: Mengaktifkan atau menonaktifkan akun pengguna.
+    public function updateStatus(): void
+    {
+        requireRole(['admin']);
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Metode tidak diizinkan.');
+        }
+
+        verifyCsrfToken();
+
+        $currentUser = currentUser();
+
+        $userId = filter_var(
+            $_POST['user_id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        $status = $_POST['account_status'] ?? '';
+
+        if (!$userId || $userId <= 0) {
+            header('Location: index.php?page=users&status=invalid');
+            exit;
+        }
+
+        // Status yang diperbolehkan.
+        if (!in_array($status, ['active', 'inactive'], true)) {
+            header('Location: index.php?page=users&status=invalid');
+            exit;
+        }
+
+        // Admin tidak boleh menonaktifkan akunnya sendiri.
+        if ((int) $currentUser['id'] === $userId) {
+            header('Location: index.php?page=users&status=self');
+            exit;
+        }
+
+        $targetUser = $this->user->findById($userId);
+
+        if (!$targetUser) {
+            header('Location: index.php?page=users&status=notfound');
+            exit;
+        }
+
+        // Akun Admin tidak boleh dinonaktifkan melalui fitur ini.
+        if ($targetUser['role'] === 'admin') {
+            header('Location: index.php?page=users&status=forbidden');
+            exit;
+        }
+
+        $deactivate = ($status === 'inactive');
+
+        // Tidak perlu mengubah status jika sudah sesuai.
+        $isCurrentlyInactive = !empty($targetUser['deleted_at']);
+
+        if ($isCurrentlyInactive === $deactivate) {
+            header('Location: index.php?page=users&status=unchanged');
+            exit;
+        }
+
+        $updated = $this->user->updateAccountStatus(
+            $userId,
+            $deactivate
+        );
+
+        header(
+            'Location: index.php?page=users&status=' .
+            ($updated ? 'status_success' : 'failed')
+        );
+        exit;
+    }
 }

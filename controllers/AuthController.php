@@ -139,6 +139,16 @@ class AuthController
             redirect('index.php?page=login');
         }
 
+        // Menolak login apabila akun sudah dinonaktifkan Admin.
+        if (!empty($user['deleted_at'])) {
+            setFlash(
+                'danger',
+                'Akun kamu sedang dinonaktifkan. Silakan hubungi Admin.'
+            );
+
+            redirect('index.php?page=login');
+        }
+
         loginUser($user);
 
         setFlash('success', 'Selamat datang, ' . $user['name'] . '!');

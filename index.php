@@ -73,6 +73,9 @@ $routes = [
 
     'users' => ['GET'],
     'users-role' => ['POST'],
+
+    // FITUR BARU: Mengaktifkan / menonaktifkan akun.
+    'users-status' => ['POST'],
 ];
 
 
@@ -238,6 +241,13 @@ switch ($page) {
    
         $userController->updateRole();
    
+        break;
+
+    // FITUR BARU: Memproses perubahan status akun.
+    case 'users-status':
+
+        $userController->updateStatus();
+
         break;
 
 

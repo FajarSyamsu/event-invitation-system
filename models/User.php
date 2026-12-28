@@ -25,7 +25,7 @@ class User
     public function findById(int $id): array|false
     {
         $query = $this->db->prepare(
-            "SELECT id, name, email, role, created_at
+            "SELECT id, name, email, role, created_at, deleted_at
              FROM users WHERE id = :id LIMIT 1"
         );
 
@@ -70,7 +70,7 @@ class User
     public function getAll(): array
     {
         $query = $this->db->query(
-            "SELECT id, name, email, role, created_at
+            "SELECT id, name, email, role, created_at, deleted_at
              FROM users
              ORDER BY created_at DESC"
         );
@@ -90,6 +90,46 @@ class User
 
         $query->execute([
             'role' => $role,
+            'id' => $id
+        ]);
+
+        return $query->rowCount() > 0;
+    }
+
+    /**
+     * Mengaktifkan atau menonaktifkan akun pengguna.
+     *
+     * Akun Admin tidak dapat dinonaktifkan melalui fitur ini.
+     *
+     * @param int $id ID pengguna.
+     * @param bool $deactivate true = nonaktif, false = aktif.
+     */
+    public function updateAccountStatus(
+        int $id,
+        bool $deactivate
+    ): bool {
+
+        if ($deactivate) {
+            $query = $this->db->prepare(
+                "UPDATE users
+                 SET deleted_at = CURRENT_TIMESTAMP,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id
+                 AND role IN ('pengundang', 'member')
+                 AND deleted_at IS NULL"
+            );
+        } else {
+            $query = $this->db->prepare(
+                "UPDATE users
+                 SET deleted_at = NULL,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = :id
+                 AND role IN ('pengundang', 'member')
+                 AND deleted_at IS NOT NULL"
+            );
+        }
+
+        $query->execute([
             'id' => $id
         ]);
 

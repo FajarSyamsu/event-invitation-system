@@ -13,7 +13,7 @@ $status = $_GET['status'] ?? '';
 <div class="mb-4">
     <h3>Manajemen Pengguna</h3>
     <p class="text-muted">
-        Lihat akun terdaftar dan atur role pengguna.
+        Lihat akun terdaftar, atur role, dan kelola status akun pengguna.
     </p>
 
     <a href="index.php?page=dashboard"
@@ -26,13 +26,17 @@ $status = $_GET['status'] ?? '';
     <div class="alert alert-success">
         Role pengguna berhasil diperbarui.
     </div>
+<?php elseif ($status === 'status_success'): ?>
+    <div class="alert alert-success">
+        Status akun pengguna berhasil diperbarui.
+    </div>
 <?php elseif ($status === 'self'): ?>
     <div class="alert alert-warning">
-        Kamu tidak dapat mengubah role akun sendiri.
+        Kamu tidak dapat mengubah role atau status akun sendiri.
     </div>
 <?php elseif ($status === 'forbidden'): ?>
     <div class="alert alert-danger">
-        Role Administrator tidak dapat diubah melalui halaman ini.
+        Akun Administrator tidak dapat diubah melalui halaman ini.
     </div>
 <?php elseif ($status === 'notfound'): ?>
     <div class="alert alert-danger">
@@ -40,15 +44,15 @@ $status = $_GET['status'] ?? '';
     </div>
 <?php elseif ($status === 'invalid'): ?>
     <div class="alert alert-warning">
-        Data perubahan role tidak valid.
+        Data perubahan role atau status tidak valid.
     </div>
 <?php elseif ($status === 'unchanged'): ?>
     <div class="alert alert-info">
-        Role pengguna tersebut sudah sesuai.
+        Role atau status akun pengguna tersebut sudah sesuai.
     </div>
 <?php elseif ($status === 'failed'): ?>
     <div class="alert alert-danger">
-        Role gagal diperbarui.
+        Perubahan data pengguna gagal dilakukan.
     </div>
 <?php endif; ?>
 
@@ -64,7 +68,9 @@ $status = $_GET['status'] ?? '';
                         <th>Nama</th>
                         <th>Email</th>
                         <th>Role Saat Ini</th>
+                        <th>Status Akun</th>
                         <th>Ubah Role</th>
+                        <th>Kelola Status</th>
                     </tr>
                 </thead>
 
@@ -72,7 +78,7 @@ $status = $_GET['status'] ?? '';
                     <?php if (empty($users)): ?>
 
                         <tr>
-                            <td colspan="5" class="text-center text-muted">
+                            <td colspan="7" class="text-center text-muted">
                                 Belum ada pengguna terdaftar.
                             </td>
                         </tr>
@@ -80,6 +86,10 @@ $status = $_GET['status'] ?? '';
                     <?php else: ?>
 
                         <?php foreach ($users as $index => $item): ?>
+
+                            <?php
+                            $isInactive = !empty($item['deleted_at']);
+                            ?>
 
                             <tr>
                                 <td><?= $index + 1 ?></td>
@@ -95,6 +105,28 @@ $status = $_GET['status'] ?? '';
                                             ?? 'Tidak diketahui'
                                         ) ?>
                                     </span>
+                                </td>
+
+                                <td>
+                                    <?php if ($item['role'] === 'admin'): ?>
+
+                                        <span class="badge bg-primary">
+                                            Administrator
+                                        </span>
+
+                                    <?php elseif ($isInactive): ?>
+
+                                        <span class="badge bg-danger">
+                                            Nonaktif
+                                        </span>
+
+                                    <?php else: ?>
+
+                                        <span class="badge bg-success">
+                                            Aktif
+                                        </span>
+
+                                    <?php endif; ?>
                                 </td>
 
                                 <td>
@@ -153,6 +185,65 @@ $status = $_GET['status'] ?? '';
                                             >
                                                 Simpan
                                             </button>
+
+                                        </form>
+
+                                    <?php endif; ?>
+                                </td>
+
+                                <td>
+                                    <?php if ($item['role'] === 'admin'): ?>
+
+                                        <span class="text-muted small">
+                                            Tidak tersedia
+                                        </span>
+
+                                    <?php else: ?>
+
+                                        <form
+                                            action="index.php?page=users-status"
+                                            method="POST"
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="<?= e(csrfToken()) ?>"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="user_id"
+                                                value="<?= (int) $item['id'] ?>"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="account_status"
+                                                value="<?= $isInactive ? 'active' : 'inactive' ?>"
+                                            >
+
+                                            <?php if ($isInactive): ?>
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-success btn-sm"
+                                                    onclick="return confirm('Yakin ingin mengaktifkan akun ini kembali?')"
+                                                >
+                                                    Aktifkan
+                                                </button>
+
+                                            <?php else: ?>
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('Yakin ingin menonaktifkan akun ini?')"
+                                                >
+                                                    Nonaktifkan
+                                                </button>
+
+                                            <?php endif; ?>
 
                                         </form>
 

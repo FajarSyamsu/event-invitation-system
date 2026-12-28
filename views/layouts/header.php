@@ -33,7 +33,7 @@ $canManage = in_array($currentRole, ['admin', 'pengundang'], true);
     <link rel="stylesheet" href="public/css/style.css">
 </head>
 
-<body class="bg-light">
+<body class="bg-light d-flex flex-column min-vh-100">
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
@@ -76,6 +76,14 @@ $canManage = in_array($currentRole, ['admin', 'pengundang'], true);
                         <li class="nav-item">
                             <a class="nav-link" href="index.php?page=undangan-trash">
                                 Sampah
+                            </a>
+                        </li>
+                    <?php endif; ?>
+
+                    <?php if ($currentRole === 'admin'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.php?page=users">
+                                Manajemen Pengguna
                             </a>
                         </li>
                     <?php endif; ?>
@@ -142,7 +150,7 @@ $canManage = in_array($currentRole, ['admin', 'pengundang'], true);
     </div>
 </nav>
 
-<main class="container py-4">
+<main class="container py-4 flex-grow-1">
 
     <?php if ($flash): ?>
 
