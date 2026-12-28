@@ -35,6 +35,7 @@ class AuthController
         $email = strtolower(trim($this->getPostString('email') ?? ''));
         $password = $this->getPostString('password') ?? '';
         $confirmPassword = $this->getPostString('confirm_password') ?? '';
+        $role = $this->getPostString('role') ?? '';
 
         if (
             $name === '' ||
@@ -63,15 +64,32 @@ class AuthController
             redirect('index.php?page=register');
         }
 
+        // Memastikan role hanya Member atau Pengundang.
+        if (!in_array($role, ['member', 'pengundang'], true)) {
+            setFlash('danger', 'Silakan pilih jenis akun yang valid.');
+            redirect('index.php?page=register');
+        }
+
         if ($this->user->findByEmail($email)) {
             setFlash('danger', 'Email sudah digunakan.');
             redirect('index.php?page=register');
         }
 
         try {
-            $this->user->create($name, $email, $password);
+            $this->user->create(
+                $name,
+                $email,
+                $password,
+                $role
+            );
 
-            setFlash('success', 'Pendaftaran berhasil. Silakan login.');
+            setFlash(
+                'success',
+                'Pendaftaran berhasil sebagai ' .
+                ($role === 'member' ? 'Member' : 'Pengundang') .
+                '. Silakan login.'
+            );
+
             redirect('index.php?page=login');
 
         } catch (PDOException $error) {
@@ -82,6 +100,10 @@ class AuthController
                 'Pendaftaran belum berhasil. Silakan coba kembali.'
             );
 
+            redirect('index.php?page=register');
+
+        } catch (InvalidArgumentException $error) {
+            setFlash('danger', 'Pilihan role tidak valid.');
             redirect('index.php?page=register');
         }
     }

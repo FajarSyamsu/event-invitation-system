@@ -37,17 +37,24 @@ class User
     public function create(
         string $name,
         string $email,
-        string $password
+        string $password,
+        string $role = 'pengundang'
     ): int {
+
+        if (!in_array($role, ['pengundang', 'member'], true)) {
+            throw new InvalidArgumentException('Role pengguna tidak valid.');
+        }
+
         $query = $this->db->prepare(
             "INSERT INTO users (name, email, password, role)
-             VALUES (:name, :email, :password, 'pengundang')"
+             VALUES (:name, :email, :password, :role)"
         );
 
         $query->execute([
             'name' => $name,
             'email' => $email,
-            'password' => password_hash($password, PASSWORD_DEFAULT)
+            'password' => password_hash($password, PASSWORD_DEFAULT),
+            'role' => $role
         ]);
 
         return (int) $this->db->lastInsertId();
@@ -60,7 +67,6 @@ class User
             ->fetchColumn();
     }
 
-    // Mengambil seluruh pengguna untuk halaman Admin.
     public function getAll(): array
     {
         $query = $this->db->query(
@@ -72,7 +78,6 @@ class User
         return $query->fetchAll();
     }
 
-    // Mengubah role pengguna.
     public function updateRole(int $id, string $role): bool
     {
         $query = $this->db->prepare(

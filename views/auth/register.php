@@ -12,7 +12,7 @@ require __DIR__ . '/../layouts/header.php';
                 <h3 class="fw-bold mb-2">Buat Akun</h3>
 
                 <p class="text-secondary mb-4">
-                    Daftar untuk mulai membuat dan mengelola undangan.
+                    Daftar dan pilih jenis akun sesuai kebutuhanmu.
                 </p>
 
                 <form method="POST" action="index.php?page=register">
@@ -57,24 +57,98 @@ require __DIR__ . '/../layouts/header.php';
                             type="password"
                             name="password"
                             class="form-control"
+                            placeholder="Minimal 8 karakter"
+                            minlength="8"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Konfirmasi password
+                        </label>
+
+                        <input
+                            type="password"
+                            name="confirm_password"
+                            class="form-control"
+                            placeholder="Ulangi password"
                             minlength="8"
                             required
                         >
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label">Konfirmasi password</label>
 
-                        <input
-                            type="password"
-                            name="confirm_password"
-                            class="form-control"
-                            minlength="8"
-                            required
-                        >
+                        <label class="form-label fw-semibold">
+                            Pilih Jenis Akun
+                        </label>
+
+                        <div class="border rounded-3 p-3 mb-2">
+
+                            <div class="form-check">
+                                <input
+                                    class="form-check-input"
+                                    type="radio"
+                                    name="role"
+                                    id="roleMember"
+                                    value="member"
+                                    required
+                                >
+
+                                <label
+                                    class="form-check-label fw-semibold"
+                                    for="roleMember"
+                                >
+                                    Member
+                                </label>
+                            </div>
+
+                            <p class="small text-secondary mb-0 ms-4">
+                                Melihat daftar undangan, jadwal acara,
+                                dan detail kegiatan komunitas.
+                            </p>
+
+                        </div>
+
+                        <div class="border rounded-3 p-3">
+
+                            <div class="form-check">
+                                <input
+                                    class="form-check-input"
+                                    type="radio"
+                                    name="role"
+                                    id="rolePengundang"
+                                    value="pengundang"
+                                    required
+                                >
+
+                                <label
+                                    class="form-check-label fw-semibold"
+                                    for="rolePengundang"
+                                >
+                                    Pengundang
+                                </label>
+                            </div>
+
+                            <p class="small text-secondary mb-0 ms-4">
+                                Membuat undangan, melihat jadwal komunitas,
+                                serta mengelola undangan milik sendiri.
+                            </p>
+
+                        </div>
+
+                        <div class="form-text mt-2">
+                            Role Administrator hanya dapat diberikan
+                            oleh Administrator yang berwenang.
+                        </div>
+
                     </div>
 
-                    <button class="btn btn-primary w-100">
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
                         Daftar Sekarang
                     </button>
 
